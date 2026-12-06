@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f4ef"><title>RESIN STUDIO · 树脂微观结构实验室</title>
+  <meta name="description" content="多孔交联聚丙烯酸树脂小球的微观结构、三维剖切、扩散与平衡约束可视化实验台。">
+  <meta property="og:title" content="RESIN STUDIO · 树脂微观结构实验室">
+  <meta property="og:description" content="从一颗树脂，看见内部世界：真实形貌、微观结构与功能机理的可视化实验台。">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="app-header">
+  <a class="brand" href="./index.html" aria-label="Resin Studio 首页"><span class="brand-orb"></span><span>RESIN<span class="brand-light"> STUDIO</span><small>材料结构与功能可视化</small></span></a>
+  <div class="project-name"><span class="project-dot"></span>C104Plus <span class="muted">/</span> 微观结构实验室</div>
+  <div class="header-actions"><span class="local-tag"><i></i>本地运行</span><button id="saveProject" class="button subtle">保存配置</button><button id="exportImage" class="button dark">导出图像 <span>↗</span></button></div>
+</header>
+<div class="workspace">
+  <nav class="rail" aria-label="工作模块">
+    <button data-page="structure" class="active" title="三维切片"><span>◉</span>三维切片</button>
+    <button data-page="sem" title="SEM 对照"><span>▧</span>SEM 对照</button>
+    <button data-page="chemistry" title="聚合与官能化"><span>⌬</span>聚合构建</button>
+    <button data-page="diffusion" title="分子扩散"><span>≋</span>分子扩散</button>
+    <button data-page="equilibrium" title="平衡与约束"><span>⇌</span>平衡约束</button>
+    <button data-page="dft" title="DFT 工作流"><span>✧</span>DFT 位点</button>
+    <div class="rail-bottom"><button id="openSources" title="来源与模型说明"><span>ⓘ</span>模型说明</button></div>
+  </nav>
+  <main>
+    <div class="page-heading"><div><div class="eyebrow">MATERIAL EXPLORER <span>/</span> <span id="pageNumber">01</span></div><h1 id="pageTitle">从一颗树脂，看见内部世界<span class="heading-dot">.</span></h1><p id="pageDescription">让真实形貌、微观结构与功能机理，在同一个小球里相遇。</p></div><span class="model-tag">形貌约束模型 <span>v4.0</span></span></div>
+    <div class="editor-grid">
+      <div class="main-column">
+        <section class="page active" id="page-structure" aria-label="三维切片">
+          <div class="viewport" id="viewport">
+            <div class="viewport-top"><div class="viewport-label"><i></i><span id="materialLabel">C104Plus · 多孔聚丙烯酸</span><small>3D STRUCTURE</small></div><div class="view-modes" aria-label="渲染模式"><button data-view="material" class="active">材质</button><button data-view="sem">SEM</button><button data-view="sites">官能位点</button><button data-view="diffusion">扩散场</button></div></div>
+            <canvas id="resinCanvas" aria-label="可拖动旋转、滚轮缩放的三维树脂模型"></canvas>
+            <div id="renderFallback" class="render-fallback" hidden></div>
+            <div class="model-caption"><span class="caption-line"></span><div>不规则连通孔网络<small>依据切片照片的形貌特征构建</small></div></div>
+            <div class="viewport-bottom"><div class="viewport-help"><span>⤢</span> 拖动旋转 <i>·</i> 滚轮缩放 <i>·</i> 孔结构视觉放大</div><div class="viewport-buttons"><button id="autoRotate" title="自动旋转" aria-pressed="false">↻</button><button id="resetView" title="复位视角">⌖</button><button id="fullScreen" title="全屏">⛶</button></div></div>
+            <div class="axis-indicator"><span class="ax-y">Y</span><span class="ax-z">Z</span><span class="ax-x">X</span><i></i></div>
+          </div>
+          <div class="slice-strip"><div><span class="tiny-label">SECTION POSITION</span><strong id="sectionLabel">Z 轴 · +52.5 μm</strong></div><button id="centerSlice" class="button subtle small">中心切片</button><div class="slice-mini"><span>−R</span><input id="cutQuick" aria-label="快速调整切片位置" type="range" min="-95" max="95" value="15"><span>+R</span></div><span id="sectionRadius" class="mono">截面 Ø 692 μm</span></div>
+        </section>
+
+        <section class="page" id="page-sem" aria-label="SEM 形貌对照">
+          <div class="comparison-header"><div><span class="pill">PHOTO REFERENCE</span><h2>以真实切片为形貌参照</h2></div><div class="segmented"><button data-sem="5000" class="active">5,000×</button><button data-sem="2000">2,000×</button></div></div>
+          <div class="comparison-grid"><figure><div class="figure-top"><span>01 / 实拍参考</span><span id="semMagnification">5,000×</span></div><div class="sem-image-wrap"><img id="semReference" src="assets/sem-5000.jpg" alt="用户切片照片中透视矫正后的5000倍SEM参考"><div class="threshold-overlay" id="thresholdOverlay"></div></div><figcaption>由原照片裁剪并透视矫正；保留不规则孔腔和粗糙孔壁。</figcaption></figure><figure><div class="figure-top"><span>02 / 体模型局部形貌</span><span>SIMULATED</span></div><div class="sem-image-wrap"><canvas id="semCanvas" aria-label="基于固定三维场的粗糙微观断裂表面"></canvas></div><figcaption>同一体场的微观断裂形貌示意，含粗糙起伏。</figcaption></figure></div>
+          <div class="sem-measures"><div><span>共同形貌特征</span><b>团簇骨架 · 不规则孔腔 · 粗糙亮边</b></div><div><span>比较依据</span><b>形貌约束，非像素级三维重建</b></div></div>
+          <div class="inline-note">单张 SEM 是表面形貌投影。暗区面积比只用于二维图像对照，不能直接当作三维孔隙率；该手机照片不支持精确孔径标定。</div>
+        </section>
+
+        <section class="page" id="page-chemistry" aria-label="聚合与官能化">
+          <div class="content-panel"><div class="panel-heading"><div><span class="eyebrow">MOLECULAR CONSTRUCTION</span><h2 id="chemistryTitle">丙烯酸 → 交联网络 → 羧酸位点</h2></div><span class="pill" id="routeTag">产品骨架示意</span></div><canvas id="moleculeCanvas" aria-label="单体、聚合骨架和官能团示意"></canvas><div class="reaction-steps"><button data-step="0" class="active"><span>01</span><b>单体</b><small id="monomerName">丙烯酸</small></button><button data-step="1"><span>02</span><b>聚合与交联</b><small>三维网络形成</small></button><button data-step="2"><span>03</span><b>官能位点</b><small id="groupName">—COOH / —COO⁻</small></button></div><div class="inline-note" id="chemistryNote"></div></div>
+          <div class="two-notes"><article><span class="tiny-label">BACKBONE</span><h3 id="backboneTitle">多孔交联聚丙烯酸</h3><p id="backboneText">产品资料确认的骨架。交联剂配方与工艺条件未公开，图中连接方式用于说明网络结构。</p></article><article><span class="tiny-label">FUNCTION</span><h3 id="functionTitle">弱酸型阳离子交换</h3><p id="functionText">羧基解离形成带负电的位点。位点解离程度随 pH 变化，受树脂局部环境影响。</p></article></div>
+        </section>
+
+        <section class="page" id="page-diffusion" aria-label="分子扩散">
+          <div class="content-panel"><div class="panel-heading"><div><span class="eyebrow">RADIAL TRANSPORT</span><h2>从表面，向球心扩散</h2></div><button id="playDiffusion" class="button dark">▶ 播放扩散</button></div><div class="diffusion-layout"><canvas id="diffusionCanvas" aria-label="球内径向浓度分布图"></canvas><div class="diffusion-stats"><div><span>体积平均吸收分数</span><strong id="uptakeValue">0.0<small>%</small></strong></div><div><span>达到 90% 所需时间</span><b id="t90Value">—</b></div><div><span>无量纲扩散时间 Fo</span><b id="foValue">—</b></div><button id="seeDiffusion3d" class="button subtle">在三维切片中查看 ↗</button></div></div><div class="chart-caption">球形 Fick 扩散解析解 · 初始内部浓度为 0，表面浓度恒定为 1 · 归一化浓度 c/cₛ</div></div>
+          <div class="content-panel time-panel"><div class="control-label"><label for="timeSlider">模拟时间</label><output id="timeValue">30 min</output></div><input id="timeSlider" type="range" min="0" max="360" step="1" value="30"><div class="range-ends"><span>0 min</span><span>6 h</span></div><p>有效扩散系数为可调假设；当前模型未包含膜阻力、对流、电迁移和吸附耦合。吸收分数不等于离子交换容量利用率。</p></div>
+        </section>
+
+        <section class="page" id="page-equilibrium" aria-label="平衡与工程约束">
+          <div class="content-panel"><div class="panel-heading"><div><span class="eyebrow">EQUILIBRIUM & CONSTRAINTS</span><h2>连接位点状态与工程边界</h2></div><span class="pill">简化模型</span></div><div class="metric-row"><div><span>酸性位点解离度</span><strong id="alphaValue">—</strong></div><div><span>示意平衡负载</span><strong id="loadingValue">—</strong><small>eq / L 湿床体积</small></div><div><span>Ergun 床层压降</span><strong id="pressureValue">—</strong><small>kPa / m 床层</small></div></div><canvas id="equilibriumCanvas" aria-label="pH与位点解离度关系曲线"></canvas><p class="chart-caption">Henderson–Hasselbalch 位点解离 + 单组分 Langmuir 示例。固定 pKa 不包含 Donnan 电势与多离子竞争。</p></div><div class="content-panel"><h3>约束检查</h3><div id="constraintList" class="constraint-list"></div></div>
+        </section>
+
+        <section class="page" id="page-dft" aria-label="DFT 计算工作流">
+          <div class="content-panel"><div class="panel-heading"><div><span class="eyebrow">QUANTUM CHEMISTRY WORKFLOW</span><h2>从官能团片段，进入 DFT</h2></div><span class="pill">计算输入已准备</span></div><div class="dft-intro"><span class="dft-symbol">ψ</span><div><h3 id="dftFragmentTitle">羧酸位点 · 醋酸片段</h3><p>导出可计算的分子片段输入，在量子化学软件完成结构优化，再导入结果记录。</p><div class="dft-tags"><span>B3LYP</span><span>def2-SVP</span><span>CPCM / 水</span><span>Opt + Freq</span></div></div></div><pre id="dftPreview" aria-label="ORCA 计算输入预览"></pre><div class="dft-actions"><button id="downloadDft" class="button dark">下载 ORCA 输入 ↓</button><label class="button subtle file-label">导入结果 JSON<input id="importDft" type="file" accept=".json,application/json" hidden></label><button id="dftSchema" class="button subtle">结果格式</button></div><div id="dftResults" class="dft-results" hidden></div><div class="inline-note">浏览器不执行 DFT。总能、前线轨道能和偶极矩仅在导入计算结果后显示；分子片段不代表整个树脂，不能直接推算宏观性能。</div></div>
+        </section>
+
+        <section class="reference-strip"><div class="reference-intro"><span class="tiny-label">GROUNDED IN REAL MATERIAL</span><h3>从真实样品出发</h3><button class="text-button" id="showSources">查看来源与假设 ↗</button></div><button class="reference-image" data-photo="assets/photo-bead-1.jpg" aria-label="查看树脂颗粒照片1"><img src="assets/photo-bead-1.jpg" alt="浅米黄色树脂颗粒实拍"><span>颗粒实拍 01 ↗</span></button><button class="reference-image" data-photo="assets/photo-bead-2.jpg" aria-label="查看树脂颗粒照片2"><img src="assets/photo-bead-2.jpg" alt="堆积的树脂小球实拍"><span>颗粒实拍 02 ↗</span></button><button class="reference-image sem-thumb" data-photo="assets/photo-sem-original.jpg" aria-label="查看原始SEM切片照片"><img src="assets/sem-5000.jpg" alt="SEM原图局部"><span>原始 SEM 切片 ↗</span></button></section>
+      </div>
+
+      <aside class="inspector">
+        <div class="inspector-heading"><h2>模型参数</h2><button id="resetAll" title="恢复默认参数">↺</button></div>
+        <div class="inspector-content">
+          <section class="control-section"><div class="section-heading"><h3>材料体系</h3><span>01</span></div><label class="sr-only" for="route">材料路线</label><select id="route"><option value="paa">C104Plus · 聚丙烯酸 / —COOH</option><option value="ps">对照 · 聚苯乙烯 / —SO₃H</option></select><p id="routeDescription" class="control-note">产品资料确认 · 弱酸阳离子交换树脂</p><div class="spec-pair"><div><span>交换容量下限</span><b id="capacitySpec">4.7 <small>eq/L</small></b></div><div><span>出厂离子型</span><b id="ionicSpec">H⁺ <small>型</small></b></div></div></section>
+          <section class="control-section" data-controls="structure sem diffusion equilibrium"><div class="section-heading"><h3>颗粒尺寸</h3><span>02</span></div><div class="control-label"><label for="diameter">球体直径</label><output id="diameterOut">700 <small>μm</small></output></div><input id="diameter" type="range" min="300" max="1600" step="10" value="700"><div class="range-ends"><span>300 μm</span><span>1,600 μm</span></div></section>
+          <section class="control-section" data-controls="structure"><div class="section-heading"><h3>切片控制</h3><span>03</span></div><div class="segmented three"><button data-cutmode="section" class="active">剖切</button><button data-cutmode="slab">薄切片</button><button data-cutmode="whole">完整球</button></div><div class="control-label top-gap"><label>切片方向</label><span class="muted">模型坐标</span></div><div class="axis-buttons"><button data-axis="x">X</button><button data-axis="y">Y</button><button data-axis="z" class="active">Z</button><button data-axis="oblique">任意</button></div><div id="obliqueControls" hidden><div class="control-label top-gap"><label for="azimuth">方位角</label><output id="azimuthOut">35°</output></div><input id="azimuth" type="range" min="0" max="360" value="35"><div class="control-label"><label for="elevation">仰角</label><output id="elevationOut">20°</output></div><input id="elevation" type="range" min="-85" max="85" value="20"></div><div class="control-label top-gap"><label for="cut">切片位置</label><output id="cutOut">+15%</output></div><input id="cut" type="range" min="-95" max="95" value="15"><div class="range-ends"><span>−R</span><span>球心</span><span>+R</span></div><div id="thicknessControl" hidden><div class="control-label top-gap"><label for="thickness">切片厚度 / 半径</label><output id="thicknessOut">20%</output></div><input id="thickness" type="range" min="5" max="70" value="20"></div></section>
+          <section class="control-section" data-controls="structure sem"><div class="section-heading"><h3>微观形貌</h3><span>04</span></div><div class="control-label"><label for="porosity">孔结构开度</label><output id="porosityOut">42%</output></div><input id="porosity" type="range" min="20" max="65" value="42"><div class="control-label top-gap"><label for="roughness">孔壁粗糙度</label><output id="roughnessOut">58%</output></div><input id="roughness" type="range" min="10" max="90" value="58"><div class="control-label top-gap"><label for="poreScale">结构细密程度</label><output id="poreScaleOut">12</output></div><input id="poreScale" type="range" min="6" max="22" value="12"><p class="control-note">形貌调节参数。孔结构为视觉粗化，不代表实测孔径或孔隙率。</p><div class="seed-line"><span>固定随机种子 <b id="seedValue">42</b></span><button id="newSeed" class="text-button">换一组 ↻</button></div></section>
+          <section class="control-section" data-controls="diffusion"><div class="section-heading"><h3>扩散假设</h3><span>03</span></div><div class="control-label"><label for="diffusivity">有效扩散系数 D</label><output id="diffusivityOut">1.0 × 10⁻¹²</output></div><input id="diffusivity" type="range" min="-14" max="-10" step="0.1" value="-12"><div class="range-ends"><span>10⁻¹⁴</span><span>m²/s</span><span>10⁻¹⁰</span></div><p class="control-note">独立假设参数，需由吸收动力学实验拟合。孔结构开度不直接推算 D。</p></section>
+          <section class="control-section" data-controls="equilibrium chemistry"><div class="section-heading"><h3>溶液与位点</h3><span>03</span></div><div class="control-label"><label for="pH">溶液 pH</label><output id="pHOut">6.0</output></div><input id="pH" type="range" min="0" max="14" step="0.1" value="6"><div class="control-label top-gap"><label for="pKa">表观 pKa（假设）</label><output id="pKaOut">5.0</output></div><input id="pKa" type="range" min="-3" max="9" step="0.1" value="5"><div class="control-label top-gap"><label for="concentration">单组分浓度（mmol/L）</label><output id="concentrationOut">2.0</output></div><input id="concentration" type="range" min="0" max="20" step="0.1" value="2"><div class="control-label top-gap"><label for="affinity">Langmuir 常数（L/mmol）</label><output id="affinityOut">0.5</output></div><input id="affinity" type="range" min="0.05" max="3" step="0.05" value="0.5"></section>
+          <section class="control-section" data-controls="equilibrium"><div class="section-heading"><h3>床层边界</h3><span>04</span></div><div class="control-label"><label for="temperature">运行温度</label><output id="temperatureOut">25 °C</output></div><input id="temperature" type="range" min="5" max="140" value="25"><div class="control-label top-gap"><label for="bedVoidage">床层空隙率（假设）</label><output id="bedVoidageOut">40%</output></div><input id="bedVoidage" type="range" min="30" max="55" value="40"><div class="control-label top-gap"><label for="velocity">表观流速</label><output id="velocityOut">10 m/h</output></div><input id="velocity" type="range" min="1" max="60" value="10"></section>
+          <section class="control-section" data-controls="dft"><div class="section-heading"><h3>计算设置</h3><span>02</span></div><div class="dft-setting"><span>泛函</span><b>B3LYP</b><span>基组</span><b>def2-SVP</b><span>隐式溶剂</span><b>CPCM（水）</b><span>电荷 / 多重度</span><b>0 / 1</b><span>任务</span><b>优化 + 频率</b></div><p class="control-note">最小中性片段的计算起点。吸附结合能需额外计算离子与复合物，并保持方法、溶剂和标准态一致。</p></section>
+        </div>
+        <div class="inspector-footer"><span class="status-dot"></span><span>参数联动 · 可重复生成</span><label title="导入保存的项目配置" class="import-label">导入<input type="file" id="importProject" accept=".json,application/json" hidden></label></div>
+      </aside>
+    </div>
+    <footer class="page-footer"><span>RESIN STUDIO <i>·</i> 结构—功能探索工作台</span><span>产品参数有据 · 模拟假设可见 · 原图随时对照</span></footer>
+  </main>
+</div>
+<dialog id="sourceDialog"><div class="dialog-heading"><div><span class="eyebrow">SOURCES & ASSUMPTIONS</span><h2>每一个模型，都有清晰的边界</h2></div><button data-close="sourceDialog" class="close-button" aria-label="关闭">×</button></div><div class="source-body"><article><h3>01 / 产品资料</h3><p><a href="assets/C104PLUS.pdf" target="_blank" rel="noopener">C104PLUS.pdf ↗</a>：多孔交联聚丙烯酸、羧酸官能团、H⁺ 型、总容量 ≥4.7 eq/L、粒径 300–1600 μm、含水率 45–55%、温度上限 120 °C。容量口径为湿床体积；含水率不等于孔隙率。</p></article><article><h3>02 / 真实照片</h3><p>两张颗粒照片用于颜色与球形外观参照。切片照片包含 2,000× / 20 μm 与 5,000× / 10 μm SEM；本工作台裁剪并透视矫正其中的图像区域。由于是打印件的手机照片，未经原始像素与标尺标定，不能给出精确孔径。</p></article><article><h3>03 / 三维结构</h3><p>同一固定三维随机场驱动旋转、剖切和薄切片；以不规则孔腔、团簇桥连和粗糙孔壁作为形貌约束。它是符合部分二维形貌的候选结构，不是样品的唯一真实三维重建。球表面为外观示意，微观孔结构经过视觉放大；实际皮层厚度未测量。SEM 局部视图另含断裂起伏示意，主球仍为严格平面剖切。</p></article><article><h3>04 / 科学模型</h3><p>扩散采用恒定表面浓度的球形 Fick 解析解，D 为用户假设。平衡采用独立位点解离与 Langmuir 组合示例。压降采用 Ergun 方程，床空隙率为独立假设。DFT 仅生成输入并展示用户导入的计算记录，不生成虚构量子化学结果。</p></article><article><h3>05 / 聚苯乙烯分支</h3><p>苯乙烯 → 交联聚苯乙烯 → 磺酸官能化，是独立对照路线，不是 C104Plus 配方。切换到此路线后，产品专属容量等参数不作为该材料的实测数据。</p></article></div></dialog>
+<dialog id="photoDialog" class="photo-dialog"><button data-close="photoDialog" class="close-button" aria-label="关闭图片">×</button><img id="photoPreview" alt="原始用户照片"></dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+<script src="science.js"></script><script src="renderer.js"></script><script src="app.js"></script>
+</body>
+</html>

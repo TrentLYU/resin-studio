@@ -1,0 +1,197 @@
+{
+  "schema_version": 1,
+  "source": {
+    "file": "../../树脂微观切片.jpg",
+    "sha256": "f0eb985ef6e621743cf5700a3d91f5135319575cfaadd0813b412dd92c2762d8",
+    "width": 1280,
+    "height": 1707,
+    "description": "手机拍摄的两幅打印SEM图，并非原始SEM像素数据",
+    "display_file": "sem-original.jpg"
+  },
+  "coordinate_convention": "原始图像左上为 (0,0)，x 向右、y 向下；quad 顺序为左上、右上、右下、左下。",
+  "rectification": {
+    "method": "四点单应性映射；PIL 双三次插值",
+    "output_size": [
+      1024,
+      768
+    ],
+    "aspect_assumption": "将每张打印SEM近似恢复为4:3长方形。相机内参及原始文件未知，此假设不可用于物理长度计量。"
+  },
+  "metric_definition": "将去标签ROI转为PIL灰度L（0.299R+0.587G+0.114B），对未平滑像素做Otsu全局阈值；暗区代理=灰度<=阈值的像素数/ROI总像素数。",
+  "interpretation": "暗区面积比只是二维图像阈值代理：同时包含孔腔、地形阴影、断裂粗糙度及印刷/拍照变化，不等同于孔隙率，不表征三维连通性，不作为真实孔径测量。",
+  "calibration_status": "形貌参考已载入；物理孔结构、倍率和标尺尚未独立校准。",
+  "images": [
+    {
+      "id": "sem-2000",
+      "magnification": 2000,
+      "printed_scale_label": "20.0 µm",
+      "file": "sem-2000.jpg",
+      "labeled_file": "sem-2000-labeled.jpg",
+      "roi_size": [
+        1004,
+        690
+      ],
+      "rectified_crop_xyxy": [
+        10,
+        10,
+        1014,
+        700
+      ],
+      "perspective_source_quad": [
+        [
+          191,
+          10
+        ],
+        [
+          1118,
+          78
+        ],
+        [
+          1175,
+          750
+        ],
+        [
+          171,
+          739
+        ]
+      ],
+      "otsu_threshold_0_255": 144,
+      "dark_area_fraction": 0.701969,
+      "threshold_sensitivity": [
+        {
+          "threshold": 134,
+          "dark_area_fraction": 0.649551
+        },
+        {
+          "threshold": 144,
+          "dark_area_fraction": 0.701969
+        },
+        {
+          "threshold": 154,
+          "dark_area_fraction": 0.743663
+        }
+      ],
+      "mean_grayscale": 125.295,
+      "std_grayscale": 52.177,
+      "grayscale_percentiles": {
+        "5": 48.0,
+        "25": 90.0,
+        "50": 116.0,
+        "75": 156.0,
+        "95": 228.0
+      },
+      "sample_size_pixels": 692760,
+      "display_image_sha256": "2a16f051d6e81617ba08c00bdf148ae549f7a26ce2a06692a1638bca9d34d66a"
+    },
+    {
+      "id": "sem-5000",
+      "magnification": 5000,
+      "printed_scale_label": "10.0 µm",
+      "file": "sem-5000.jpg",
+      "labeled_file": "sem-5000-labeled.jpg",
+      "roi_size": [
+        1004,
+        655
+      ],
+      "rectified_crop_xyxy": [
+        10,
+        10,
+        1014,
+        665
+      ],
+      "perspective_source_quad": [
+        [
+          159,
+          781
+        ],
+        [
+          1173,
+          791
+        ],
+        [
+          1238,
+          1608
+        ],
+        [
+          127,
+          1669
+        ]
+      ],
+      "otsu_threshold_0_255": 123,
+      "dark_area_fraction": 0.610538,
+      "threshold_sensitivity": [
+        {
+          "threshold": 113,
+          "dark_area_fraction": 0.536212
+        },
+        {
+          "threshold": 123,
+          "dark_area_fraction": 0.610538
+        },
+        {
+          "threshold": 133,
+          "dark_area_fraction": 0.671377
+        }
+      ],
+      "mean_grayscale": 114.616,
+      "std_grayscale": 48.039,
+      "grayscale_percentiles": {
+        "5": 43.0,
+        "25": 79.0,
+        "50": 109.0,
+        "75": 148.0,
+        "95": 201.0
+      },
+      "sample_size_pixels": 657620,
+      "display_image_sha256": "052dd0fbb0ba92add72498e1e78bec348151124c9734c7335d6a81ed1bb6d583"
+    }
+  ],
+  "observed_morphology": [
+    "5000×图具有不规则暗腔与结节状厚壁，孔壁互相熔接，亮边及表面粗糙纹理明显。",
+    "2000×图中较平坦断裂面与多孔凸脊并存，局部对比度和形貌不均匀。",
+    "可见形貌适合约束随机连续孔壁的视觉特征；单张二维SEM无法唯一恢复三维结构。"
+  ],
+  "excluded_claims": [
+    "未测定真实三维孔隙率",
+    "未从单张SEM恢复真实三维孔道",
+    "未验证DFT或分子扩散参数",
+    "未将标注倍率当成屏幕或打印后尺度"
+  ],
+  "bead_photos": [
+    {
+      "file": "beads-1.jpg",
+      "source": "../../树脂图片1.jpg",
+      "roi_xyxy": [
+        211,
+        614,
+        691,
+        1088
+      ],
+      "median_rgb": [
+        176,
+        161,
+        122
+      ],
+      "median_hex": "#b0a17a",
+      "interpretation": "拍摄光照下的中心区域颜色统计，包含阴影；无白平衡或色卡，不代表材料标准色。"
+    },
+    {
+      "file": "beads-2.jpg",
+      "source": "../../树脂图片2.jpg",
+      "roi_xyxy": [
+        115,
+        256,
+        844,
+        998
+      ],
+      "median_rgb": [
+        148,
+        137,
+        103
+      ],
+      "median_hex": "#948967",
+      "interpretation": "拍摄光照下的中心区域颜色统计，包含阴影；无白平衡或色卡，不代表材料标准色。"
+    }
+  ],
+  "bead_appearance": "实物照片呈浅黄至奶油色、近球形颗粒；拍摄色温与阴影影响明显。"
+}
